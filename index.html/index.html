@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>50代からの不安解決アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 基本的なスタイル設定 */
+        body {
+            font-family: 'Noto Sans JP', 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            height: 100%;
+        }
+        .checkbox-label:hover {
+            background-color: #f9fafb;
+        }
+        input[type="checkbox"]:checked + .checkbox-label {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        /* ローディングスピナーのアニメーション */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3b82f6;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* アドバイス表示エリアのスタイル */
+        #response h3 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.25rem;
+            border-bottom: 2px solid #3b82f6;
+        }
+        #response h3:first-child {
+            margin-top: 0;
+        }
+        #response p {
+            margin-bottom: 1rem;
+            line-height: 1.75;
+        }
+        #response ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        #response li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">50代からの不安解決アプリ</h1>
+            <p class="mt-2 text-gray-600">あなたの悩みに、そっと寄り添います。</p>
+        </header>
+
+        <div class="card mb-8">
+            <h2 class="text-xl font-bold text-gray-700 mb-4">1. 今、何に不安を感じていますか？（複数選択可）</h2>
+            <div id="anxiety-options" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div><input type="checkbox" id="health" value="health" class="hidden"><label for="health" class="checkbox-label">💪 健康</label></div>
+                <div><input type="checkbox" id="money" value="money" class="hidden"><label for="money" class="checkbox-label">💰 お金</label></div>
+                <div><input type="checkbox" id="work" value="work" class="hidden"><label for="work" class="checkbox-label">👔 仕事</label></div>
+                <div><input type="checkbox" id="care" value="care" class="hidden"><label for="care" class="checkbox-label">👵 親の介護</label></div>
+                <div><input type="checkbox" id="relationship" value="relationship" class="hidden"><label for="relationship" class="checkbox-label">❤️ 夫婦関係</label></div>
+                <div><input type="checkbox" id="retirement" value="retirement" class="hidden"><label for="retirement" class="checkbox-label">🌴 老後の生活</label></div>
+            </div>
+            <button id="get-advice-btn" class="mt-6 w-full bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">2. アドバイスをもらう</button>
+        </div>
+
+        <div class="card">
+            <h2 class="text-xl font-bold text-gray-700 mb-4">村野からのアドバイス</h2>
+            <div id="response-container" class="bg-gray-50 rounded-lg p-6 min-h-[200px] text-gray-800 flex items-center justify-center">
+                <p id="placeholder-text">ここにアドバイスが表示されます。</p>
+                <div id="spinner" class="spinner hidden"></div>
+                <div id="response" class="w-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // アドバイスの回答データを定義
+        const adviceData = {
+            health: [
+                `<h3>健康の不安について</h3>
+                 <p>50代を迎え、これからの健康についてご不安に思われるお気持ち、とてもよく分かります。まずは現状を知ることから始めてみませんか？</p>
+                 <ul>
+                     <li>お近くの自治体で実施している健康診断を予約してみましょう。</li>
+                     <li>毎日15分のウォーキングなど、軽い運動から始めてみましょう。</li>
+                 </ul>
+                 <p>完璧を目指さなくて大丈夫です。今日一つでもご自身の身体を気遣えたら素晴らしい進歩です。</p>`,
+                `<h3>健康の不安について</h3>
+                 <p>お体の変化を感じやすい年代ですよね。大きなことではなく、日々の小さな習慣が未来の元気を作りますよ。</p>
+                 <ul>
+                     <li>食事の際に「野菜から先に食べる」など簡単なルールを決めてみましょう。</li>
+                     <li>寝る前に5分だけ、簡単なストレッチをする時間を作ってみてください。質の良い睡眠に繋がります。</li>
+                 </ul>
+                 <p>ご自身の体を大切に思うその気持ちが、何よりの健康の秘訣です。</p>`
+            ],
+            money: [
+                `<h3>お金の不安について</h3>
+                 <p>将来のお金のことを考えると、漠然とした不安に襲われますよね。お金の不安は「見える化」することで、大きく和らぎます。</p>
+                 <ul>
+                     <li>まずは現在の家計の収入と支出を1ヶ月分だけ書き出してみましょう。</li>
+                     <li>「NISA」や「iDeCo」について、YouTubeの解説動画を1本見てみるのはいかがでしょうか。</li>
+                 </ul>
+                 <p>不安なのは、あなただけではありません。一つ一つ紐解けば、必ず道筋は見えてきます。</p>`,
+                `<h3>お金の不安について</h3>
+                 <p>お金の心配は、心の余裕を奪いますよね。でも大丈夫、今からできることはたくさんあります。</p>
+                 <ul>
+                     <li>ご自身の退職金や年金がいくらくらいになりそうか、会社の規定や「ねんきんネット」で確認してみましょう。</li>
+                     <li>固定費（スマホ代や保険料など）を見直すだけでも、意外な余裕が生まれることがあります。</li>
+                 </ul>
+                 <p>焦らず、ご自身のペースで家計と向き合っていきましょう。応援しています。</p>`
+            ],
+            work: [
+                `<h3>仕事の不安について</h3>
+                 <p>役職定年やこれからのキャリアを考えると、ご自身の役割について深く考え込んでしまいますよね。その真剣な想いこそ、次のステージへ進む力になります。</p>
+                 <ul>
+                     <li>これまでのキャリアで「一番大変だったけれど、乗り越えて嬉しかったこと」を思い出してみてください。</li>
+                     <li>社外の勉強会やセミナーに一度だけ参加してみませんか。新しい視点がご自身の価値を再発見させてくれます。</li>
+                 </ul>
+                 <p>あなたが培ってきた経験は、誰にも奪うことのできない、あなただけの価値ある資産です。</p>`,
+                `<h3>仕事の不安について</h3>
+                 <p>環境の変化の中で、今後の働き方に悩むお気持ち、お察しします。ですが、見方を変えれば新しい可能性が広がる時期でもあります。</p>
+                 <ul>
+                     <li>「人に教えられること」「相談に乗れること」は何か、考えてみましょう。あなたの経験は、若い世代にとっては宝の山です。</li>
+                     <li>副業に関する本を1冊読んでみるのも良いでしょう。今の時代、働き方は一つではありません。</li>
+                 </ul>
+                 <p>会社での役割がすべてではありません。あなた自身の価値を信じて、新しい一歩を考えてみませんか。</p>`
+            ],
+            care: [
+                `<h3>親の介護の不安について</h3>
+                 <p>ご自身の生活に加え、ご両親の介護のことが心にのしかかっているのですね。一人ですべてを背負い込む必要はありませんからね。</p>
+                 <ul>
+                     <li>お住まいの市町村にある「地域包括支援センター」の場所と連絡先を調べておきましょう。介護のプロが無料で相談に乗ってくれる、一番の味方です。</li>
+                     <li>ご兄弟や親戚がいる場合、一度、今後のことについて話す機会を持てないか提案してみましょう。</li>
+                 </ul>
+                 <p>あなたご自身が健やかでいることが、一番の親孝行でもありますよ。</p>`
+            ],
+            relationship: [
+                `<h3>夫婦関係の不安について</h3>
+                 <p>お子様が巣立ち、ご夫婦二人の時間が増える中で、これからの関係について戸惑うのはごく自然なことです。これは、新しい関係を築くチャンスでもあります。</p>
+                 <ul>
+                     <li>「いつもありがとう」と、感謝の言葉を一日一回、声に出して伝えてみませんか。</li>
+                     <li>共通の趣味を持つ必要はありません。お互いがそれぞれ「一人の時間」を楽しみ、その日の終わりに報告し合うのも素敵な関係です。</li>
+                 </ul>
+                 <p>長い年月を共に過ごしてきたからこその、穏やかで心地よい関係を、これからゆっくりと育てていけるといいですね。</p>`
+            ],
+            retirement: [
+                `<h3>老後の生活の不安について</h3>
+                 <p>退職後の長い時間を前にして、生きがいや社会との繋がりについて不安を感じていらっしゃるのですね。第二の人生の幕開けは、期待と不安が入り混じります。</p>
+                 <ul>
+                     <li>地元のシルバー人材センターや、公民館、カルチャーセンターのウェブサイトを覗いてみてください。</li>
+                     <li>学生時代に好きだったことや、若い頃にやってみたかったことはありませんか？今こそ、ご自身のために時間を使う最高の機会です。</li>
+                 </ul>
+                 <p>これからは、ご自身が「楽しい」と思えることを最優先していい時間です。</p>`
+            ]
+        };
+
+        // HTML要素を取得
+        const getAdviceBtn = document.getElementById('get-advice-btn');
+        const placeholderText = document.getElementById('placeholder-text');
+        const spinner = document.getElementById('spinner');
+        const responseDiv = document.getElementById('response');
+
+        // ボタンがクリックされた時の処理
+        getAdviceBtn.addEventListener('click', function() {
+            const selectedAnxieties = [];
+            document.querySelectorAll('#anxiety-options input[type="checkbox"]:checked').forEach(checkbox => {
+                selectedAnxieties.push(checkbox.value);
+            });
+
+            if (selectedAnxieties.length === 0) {
+                alert('不安な項目を1つ以上選択してください。');
+                return;
+            }
+
+            // ローディング表示に切り替え
+            placeholderText.classList.add('hidden');
+            responseDiv.innerHTML = '';
+            spinner.classList.remove('hidden');
+            getAdviceBtn.disabled = true;
+            getAdviceBtn.textContent = '村野が考え中です...';
+            
+            // 少し待ってから結果を表示する（演出）
+            setTimeout(() => {
+                let finalHtml = '';
+                selectedAnxieties.forEach(anxietyKey => {
+                    const adviceOptions = adviceData[anxietyKey];
+                    if (adviceOptions && adviceOptions.length > 0) {
+                        const randomIndex = Math.floor(Math.random() * adviceOptions.length);
+                        finalHtml += adviceOptions[randomIndex];
+                    }
+                });
+
+                // 結果を表示し、ボタンを元に戻す
+                responseDiv.innerHTML = finalHtml;
+                spinner.classList.add('hidden');
+                getAdviceBtn.disabled = false;
+                getAdviceBtn.textContent = 'もう一度アドバイスをもらう';
+            }, 800); // 0.8秒待つ
+        });
+    </script>
+</body>
+</html>
